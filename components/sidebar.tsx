@@ -16,11 +16,7 @@ interface SidebarProps {
 }
 
 const navigation = [
-  { name: "Dashboard", href: "/", icon: BarChart3 },
-  { name: "Channels", href: "/channels", icon: Radio },
-  { name: "Sales", href: "/sales", icon: DollarSign },
-  { name: "Reflection", href: "/reflection", icon: MessageSquare },
-  { name: "All Metrics", href: "/metrics", icon: BarChart3 },
+  { name: "Monthly Metrics", href: "/datos", icon: BarChart3 },
   { name: "Tools", href: "/tools", icon: Wrench },
   { name: "Agenda", href: "/calendar", icon: CalendarDays },
   { name: "Market Intelligence", href: "/market-intelligence", icon: BarChart3, disabled: true },
@@ -52,11 +48,11 @@ export function Sidebar({ open, onClose }: SidebarProps) {
       >
         <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-6">
           <div className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="text-sidebar-foreground text-sm tracking-widest">
-              SMART
+            <span className="text-primary text-lg font-extrabold tracking-widest drop-shadow-sm">
+              NOVA
             </span>
-            <span className="rounded-md bg-white px-2.5 py-1 text-xs font-bold tracking-wide text-black shadow-sm">
-              SCALE
+            <span className="rounded-xl bg-gradient-to-r from-cyan-400 via-blue-500 to-primary px-3 py-1 text-xs font-black tracking-widest text-white shadow-md border border-primary/30 uppercase animate-pulse">
+              SCALING
             </span>
           </div>
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={onClose}>
@@ -93,14 +89,16 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                 <Button
                   variant={isActive ? "secondary" : "ghost"}
                   className={cn(
-                    "w-full justify-start gap-3 transition-all duration-200",
+                    "w-full justify-start gap-3 transition-all duration-200 group",
                     isActive
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground shadow-sm"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                      ? "bg-muted text-primary font-semibold shadow-sm border border-border"
+                      : "text-sidebar-foreground/80 hover:bg-muted hover:text-primary",
                   )}
                 >
-                  <Icon className="h-4 w-4 text-orange-400" />
-                  {item.name}
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted border border-border">
+                    <Icon className="h-5 w-5 text-primary/80 group-hover:text-primary transition-all duration-200" />
+                  </span>
+                  <span className="font-medium tracking-wide">{item.name}</span>
                 </Button>
               </Link>
             )
@@ -108,7 +106,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
         </nav>
 
         <div className="absolute bottom-4 left-4 right-4 text-xs text-sidebar-foreground/40">
-          Client Analytics Portal
+          Nova Scaling Dashboard
         </div>
       </aside>
     </>

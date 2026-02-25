@@ -59,11 +59,11 @@ export default function LoginPage() {
           <div className="mb-6 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 backdrop-blur">
               <span className="text-sm font-semibold tracking-widest text-white/90">
-                SS
+                NS
               </span>
             </div>
             <div className="text-xs font-semibold tracking-[0.35em] text-white/70">
-              SMART SCALE
+              NOVA SCALING
             </div>
             <h1 className="mt-2 text-2xl font-semibold tracking-tight">
               Iniciar sesión

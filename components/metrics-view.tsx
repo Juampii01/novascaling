@@ -31,109 +31,77 @@ export function MetricsView() {
   const [annualRange, setAnnualRange] = useState<{ start: string; end: string; label: string } | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
-
-  const [hydrated, setHydrated] = useState(false)
-
-  useEffect(() => {
-    setHydrated(true)
-  }, [])
-
-  const ctxMonth = useSelectedMonth()
-  const activeClientId = useActiveClient()
-  // IMPORTANT: avoid SSR/CSR mismatch if ctxMonth comes from client-only storage
-  const selectedMonth = hydrated ? (ctxMonth ?? "2025-12") : "2025-12"
-  const monthValue = useMemo(() => normalizeMonthToDate(selectedMonth), [selectedMonth])
-
+  const selectedMonth = useSelectedMonth();
+  const activeClientId = useActiveClient();
+  const monthValue = useMemo(() => {
+    if (!selectedMonth) return "2025-12-01";
+    if (/^\d{4}-\d{2}$/.test(selectedMonth)) return `${selectedMonth}-01`;
+    return selectedMonth;
+  }, [selectedMonth]);
   const monthRange = useMemo(() => {
-    // Compute an inclusive start and exclusive end for the selected month.
-    // This works whether `month` is stored as DATE (YYYY-MM-DD) or text (YYYY-MM).
-    const mm = String(selectedMonth)
-    let y = mm.slice(0, 4)
-    let m = mm.slice(5, 7)
-    if (/^\d{6}$/.test(mm)) {
-      y = mm.slice(0, 4)
-      m = mm.slice(4, 6)
+    let y = "2025", m = "12";
+    if (selectedMonth && /^\d{4}-\d{2}$/.test(selectedMonth)) {
+      y = selectedMonth.slice(0, 4);
+      m = selectedMonth.slice(5, 7);
     }
-
-    const start = `${y}-${m}-01`
-    const nextMonth = new Date(`${start}T00:00:00Z`)
-    nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1)
-    const endY = String(nextMonth.getUTCFullYear())
-    const endM = String(nextMonth.getUTCMonth() + 1).padStart(2, "0")
-    const end = `${endY}-${endM}-01`
-
-    return { start, end }
-  }, [selectedMonth])
+    const start = `${y}-${m}-01`;
+    const nextMonth = new Date(`${start}T00:00:00Z`);
+    nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
+    const endY = String(nextMonth.getUTCFullYear());
+    const endM = String(nextMonth.getUTCMonth() + 1).padStart(2, "0");
+    const end = `${endY}-${endM}-01`;
+    return { start, end };
+  }, [selectedMonth]);
 
   useEffect(() => {
-    let mounted = true
-
+    let mounted = true;
     async function load() {
       try {
-        const clientId = activeClientId
-        if (!clientId) {
-          // Wait until a client is selected; don't error or clear state
-          return
-        }
-        setLoading(true)
-        setError(null)
-
-        const supabase = createClient()
-
-        // 2a) determine the rolling 12-month window ending at the latest available report month
+        const clientId = activeClientId;
+        if (!clientId) return;
+        setLoading(true);
+        setError(null);
+        const supabase = createClient();
         const { data: latestRow, error: latestErr } = await supabase
           .from("monthly_reports")
           .select("month")
           .eq("client_id", clientId)
           .order("month", { ascending: false })
           .limit(1)
-          .maybeSingle()
-
-        if (latestErr) throw latestErr
-        const latestMonthRaw = (latestRow as any)?.month as string | undefined
-
-        // Parse latest month into a Date at the first day of that month
+          .maybeSingle();
+        if (latestErr) throw latestErr;
+        const latestMonthRaw = (latestRow as any)?.month as string | undefined;
         const latestMonthISO = latestMonthRaw
           ? /^\d{4}-\d{2}$/.test(latestMonthRaw)
             ? `${latestMonthRaw}-01`
             : latestMonthRaw
-          : `${String(selectedMonth).slice(0, 7)}-01`
-
-        const latestStart = new Date(`${latestMonthISO}T00:00:00Z`)
-        // End is the first day of the month AFTER latest month (exclusive)
-        const rollingEndDate = new Date(latestStart)
-        rollingEndDate.setUTCMonth(rollingEndDate.getUTCMonth() + 1)
-        // Start is 12 months before rollingEnd
-        const rollingStartDate = new Date(rollingEndDate)
-        rollingStartDate.setUTCMonth(rollingStartDate.getUTCMonth() - 12)
-
+          : `${String(selectedMonth).slice(0, 7)}-01`;
+        const latestStart = new Date(`${latestMonthISO}T00:00:00Z`);
+        const rollingEndDate = new Date(latestStart);
+        rollingEndDate.setUTCMonth(rollingEndDate.getUTCMonth() + 1);
+        const rollingStartDate = new Date(rollingEndDate);
+        rollingStartDate.setUTCMonth(rollingStartDate.getUTCMonth() - 12);
         const fmt = (d: Date) => {
-          const y = String(d.getUTCFullYear())
-          const m = String(d.getUTCMonth() + 1).padStart(2, "0")
-          return `${y}-${m}-01`
-        }
-
-        const rollingStart = fmt(rollingStartDate)
-        const rollingEnd = fmt(rollingEndDate)
-        const latestLabel = `${String(latestMonthISO).slice(0, 7)}`
-        const rangeLabel = `Últimos 12 meses (${rollingStart.slice(0, 7)} → ${latestLabel})`
-
-        if (mounted) setAnnualRange({ start: rollingStart, end: rollingEnd, label: rangeLabel })
-
-        // 2b) fetch annual (rolling 12-month) metrics and aggregate numeric fields
+          const y = String(d.getUTCFullYear());
+          const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+          return `${y}-${m}-01`;
+        };
+        const rollingStart = fmt(rollingStartDate);
+        const rollingEnd = fmt(rollingEndDate);
+        const latestLabel = `${String(latestMonthISO).slice(0, 7)}`;
+        const rangeLabel = `Últimos 12 meses (${rollingStart.slice(0, 7)} → ${latestLabel})`;
+        if (mounted) setAnnualRange({ start: rollingStart, end: rollingEnd, label: rangeLabel });
         const { data: annualRows, error: annualErr } = await supabase
           .from("monthly_reports")
           .select("*")
           .eq("client_id", clientId)
           .gte("month", rollingStart)
-          .lt("month", rollingEnd)
-
-        if (annualErr) throw annualErr
-
-        const annual: Record<string, any> = {}
-        const skipKeys = new Set(["id", "client_id", "created_at", "updated_at", "month"])
+          .lt("month", rollingEnd);
+        if (annualErr) throw annualErr;
+        const annual: Record<string, any> = {};
+        const skipKeys = new Set(["id", "client_id", "created_at", "updated_at", "month"]);
         const isAnnualSkippable = (k: string) => {
-          const kk = k.toLowerCase()
+          const kk = k.toLowerCase();
           return (
             skipKeys.has(k) ||
             kk === "report_date" ||
@@ -142,27 +110,24 @@ export function MetricsView() {
             kk === "next_focus" ||
             kk === "support_needed" ||
             kk.startsWith("reflection")
-          )
-        }
-
+          );
+        };
         for (const row of (annualRows ?? []) as any[]) {
           for (const [k, v] of Object.entries(row ?? {})) {
-            if (isAnnualSkippable(k)) continue
+            if (isAnnualSkippable(k)) continue;
             if (typeof v === "number" && Number.isFinite(v)) {
-              annual[k] = (Number.isFinite(annual[k]) ? annual[k] : 0) + v
-              continue
+              annual[k] = (Number.isFinite(annual[k]) ? annual[k] : 0) + v;
+              continue;
             }
             if (typeof v === "string" && v.trim().length) {
-              const n = Number(v)
+              const n = Number(v);
               if (Number.isFinite(n)) {
-                annual[k] = (Number.isFinite(annual[k]) ? annual[k] : 0) + n
+                annual[k] = (Number.isFinite(annual[k]) ? annual[k] : 0) + n;
               }
             }
           }
         }
-
-        // 3) fetch selected month report using a month range (robust)
-        let data: any = null
+        let data: any = null;
         const { data: rangeRows, error: rangeErr } = await supabase
           .from("monthly_reports")
           .select("*")
@@ -170,30 +135,27 @@ export function MetricsView() {
           .gte("month", monthRange.start)
           .lt("month", monthRange.end)
           .order("month", { ascending: true })
-          .limit(1)
-
-        if (rangeErr) throw rangeErr
-        data = (rangeRows ?? [])[0] ?? null
-
+          .limit(1);
+        if (rangeErr) throw rangeErr;
+        data = (rangeRows ?? [])[0] ?? null;
         if (mounted) {
-          setMetrics(data as MonthlyReportRow | null)
-          setAnnualMetrics(Object.keys(annual).length ? (annual as MonthlyReportRow) : null)
+          setMetrics(data as MonthlyReportRow | null);
+          setAnnualMetrics(Object.keys(annual).length ? (annual as MonthlyReportRow) : null);
         }
       } catch (e: any) {
         if (mounted) {
-          console.error("Metrics load error:", e)
-          setError(e?.message ?? "Failed to load metrics")
+          console.error("Metrics load error:", e);
+          setError(e?.message ?? "Failed to load metrics");
         }
       } finally {
-        if (mounted) setLoading(false)
+        if (mounted) setLoading(false);
       }
     }
-
-    load()
+    load();
     return () => {
-      mounted = false
-    }
-  }, [activeClientId, monthValue, monthRange.start, monthRange.end, selectedMonth])
+      mounted = false;
+    };
+  }, [activeClientId, monthValue, monthRange.start, monthRange.end, selectedMonth]);
 
   return (
     <section className="space-y-6">
@@ -215,5 +177,5 @@ export function MetricsView() {
         error={error}
       />
     </section>
-  )
+  );
 }

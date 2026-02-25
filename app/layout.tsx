@@ -8,8 +8,8 @@ const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Strategy – Client Analytics",
-  description: "Client Monthly Analytics Portal",
+  title: "Nova Scaling Dashboard",
+  description: "Panel de control y analítica de Nova Scaling.",
   generator: "v0.app",
   icons: {
     icon: [

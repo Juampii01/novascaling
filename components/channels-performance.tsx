@@ -9,7 +9,6 @@ type MonthlyReportChannels = {
   short_followers: number | null
   short_reach: number | null
   short_posts: number | null
-  confidence_short: number | null
 
   yt_subscribers: number | null
   yt_monthly_audience: number | null
@@ -98,7 +97,6 @@ export function ChannelsPerformance() {
               "short_followers",
               "short_reach",
               "short_posts",
-              "confidence_short",
               "yt_subscribers",
               "yt_monthly_audience",
               "yt_views",
@@ -167,10 +165,6 @@ export function ChannelsPerformance() {
               <div>
                 <div className="text-2xl font-bold text-foreground">{fmtNumber(report?.short_posts)}</div>
                 <div className="text-sm text-muted-foreground">Publicaciones</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-foreground">{fmtScore(report?.confidence_short)}</div>
-                <div className="text-sm text-muted-foreground">Puntaje de confianza</div>
               </div>
             </div>
           </CardContent>

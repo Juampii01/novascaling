@@ -119,9 +119,10 @@ export function CalendarView() {
     (a, b) => DAY_ORDER[a.day] - DAY_ORDER[b.day]
   )
 
-  return (
-    <section className="space-y-6">
-      <div className="space-y-2">
+    return (
+      <div className="min-h-[calc(100vh-4rem)] bg-background py-8 px-4">
+        <h1 className="text-3xl font-bold text-primary mb-6">Agenda</h1>
+        <div className="space-y-2">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold text-foreground">Agenda — Enero</h1>
           <span className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] font-medium text-white/70">
@@ -280,6 +281,6 @@ export function CalendarView() {
           </p>
         </CardContent>
       </Card>
-    </section>
+    </div>
   )
 }

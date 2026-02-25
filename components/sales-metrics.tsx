@@ -55,7 +55,7 @@ export function SalesMetrics() {
         const { data: report, error: rErr } = await supabase
           .from("monthly_reports")
           .select(
-            "calls_scheduled,calls_attended,offers_presented,deals_closed"
+            "calls_attended,offers_presented,deals_closed"
           )
           .eq("client_id", profile.client_id)
           .eq("month", monthValue)
@@ -82,19 +82,14 @@ export function SalesMetrics() {
     }
   }, [monthValue])
 
-  const scheduled = data?.calls_scheduled ?? 0
   const attended = data?.calls_attended ?? 0
   const offers = data?.offers_presented ?? 0
   const closed = data?.deals_closed ?? 0
 
   const metrics = [
-    { label: "Scheduled Calls", value: scheduled || "—" },
     { label: "Attended Calls", value: attended || "—" },
     { label: "Offers Presented", value: offers || "—" },
-    { label: "Show Up Rate", value: pct(attended, scheduled) },
-    { label: "Offer Rate", value: pct(offers, attended) },
     { label: "Close Rate", value: pct(closed, offers) },
-    { label: "Scheduled → Close %", value: pct(closed, scheduled) },
   ]
 
   return (

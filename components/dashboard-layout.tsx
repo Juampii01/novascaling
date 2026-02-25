@@ -10,7 +10,14 @@ import { Button } from "@/components/ui/button"
 import { MonthSelector } from "@/components/month-selector"
 import { Sidebar } from "@/components/sidebar"
 
-const SelectedMonthContext = createContext<string | null>(null)
+
+
+type SelectedMonthContextType = {
+  selectedMonth: string | null
+  setSelectedMonth: (month: string) => void
+  enabledMonths: string[]
+}
+const SelectedMonthContext = createContext<SelectedMonthContextType | undefined>(undefined)
 
 export function useSelectedMonth() {
   return useContext(SelectedMonthContext)
@@ -271,14 +278,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               <h1 className="text-xl font-semibold text-foreground">Monthly Performance</h1>
             </div>
             <div className="flex items-center gap-3">
-              <MonthSelector
-                value={selectedMonth}
-                onChange={(m) => {
-                  setSelectedMonth(m)
-                  if (typeof window !== "undefined") window.localStorage.setItem("selectedMonth", m)
-                }}
-                enabledMonths={enabledMonths}
-              />
+              {/* MonthSelector eliminado, ahora solo se muestra en la página de datos */}
               <div className="relative" ref={profileMenuRef}>
                 <Button
                   variant="outline"
@@ -378,8 +378,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
         {/* Main Content */}
         <ActiveClientContext.Provider value={activeClientId}>
-          <SelectedMonthContext.Provider value={selectedMonth}>
-            <main className="flex-1 p-4 lg:p-8">{children}</main>
+          <SelectedMonthContext.Provider value={{ selectedMonth, setSelectedMonth, enabledMonths }}>
+            <main className="flex-1 p-4 lg:p-8">
+              {/* El selector de mes se moverá a Monthly Metrics, aquí solo se renderiza el children */}
+              {children}
+            </main>
           </SelectedMonthContext.Provider>
         </ActiveClientContext.Provider>
       </div>
